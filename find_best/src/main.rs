@@ -1,14 +1,8 @@
 use calculator::{
-    RealTimeDurations, Rotation, RotationData,
+    RealTimeDurations, Rotation,
     bonuses::GeneralMultipliers,
     presets::{HeistPreset, PresetStore, StrategyPreset},
 };
-
-struct HeistEvent {
-    rta: f32,
-    cum_rta: f32,
-    data: RotationData,
-}
 
 fn rotation_combinations(
     mut rotation: Rotation,
@@ -82,13 +76,23 @@ fn find_best_rotation(
             }
         })
         .map(|(rot, cum_cash, cum_rta)| {
-            format!("{}: {}", *cum_cash as f32 / cum_rta, display_rotation(rot))
+            format!(
+                "{} / {} = {}: {}",
+                cum_cash,
+                display_time(*cum_rta),
+                *cum_cash as f32 / cum_rta,
+                display_rotation(rot)
+            )
         })
         .collect::<Vec<_>>();
 
     for value in values {
         println!("{}", value);
     }
+}
+
+fn display_time(time: f32) -> String {
+    format!("{}:{:0>2}", (time / 60.0) as u32, (time % 60.0).round())
 }
 
 fn display_rotation(rotation: &Rotation) -> String {
@@ -130,29 +134,6 @@ fn display_rotation(rotation: &Rotation) -> String {
     )
 }
 
-fn display_rotation_combinations(
-    mut choises: Vec<(HeistPreset, StrategyPreset)>,
-    multipliers: &GeneralMultipliers,
-) {
-    choises.sort_by_key(|x| x.1.min_skills);
-    let rotations = rotation_combinations(Rotation(Vec::new()), choises.as_slice(), &multipliers);
-    rotations
-        .iter()
-        .map(|rotation| display_rotation(rotation))
-        .for_each(|rotation| println!("{}", rotation));
-}
-
-fn maximize_xp(
-    (li, left): (usize, HeistEvent),
-    (ri, right): (usize, HeistEvent),
-) -> (usize, HeistEvent) {
-    if right.cum_rta > left.cum_rta {
-        (li, left)
-    } else {
-        (ri, right)
-    }
-}
-
 fn main() {
     let store = PresetStore::generate_default_presets();
     let data = store.get_data();
@@ -161,6 +142,8 @@ fn main() {
         // Nigthclub
         (data[0].0.clone(), data[0].1[0].clone()), // fs full skills
         (data[0].0.clone(), data[0].1[1].clone()), // fs lvl1 skills
+        (data[0].0.clone(), data[0].1[2].clone()), // fs full skills
+        (data[0].0.clone(), data[0].1[3].clone()), // fs lvl1 skills
         // Shadow Raid
         (data[1].0.clone(), data[1].1[0].clone()), // fs full skills
         (data[1].0.clone(), data[1].1[1].clone()), // fs lvl1 skills
@@ -171,13 +154,16 @@ fn main() {
         (data[3].0.clone(), data[3].1[0].clone()),
         // Diamond Store
         (data[4].0.clone(), data[4].1[0].clone()),
+        (data[4].0.clone(), data[4].1[1].clone()),
         // Art Gallery
         (data[5].0.clone(), data[5].1[0].clone()),
     ];
 
     let mut multipliers = GeneralMultipliers::default();
-    multipliers.xp_gamepass = true;
-    multipliers.cash_gamepass = true;
+    //multipliers.xp_gamepass = true;
+    //multipliers.xp_boost = true;
+    //multipliers.cash_gamepass = true;
+    //multipliers.cash_boost = true;
 
     find_best_rotation(heists, &multipliers, &RealTimeDurations::default());
 }

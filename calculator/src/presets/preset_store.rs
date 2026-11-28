@@ -29,7 +29,7 @@ impl PresetStore {
                     StrategyPreset {
                         id: generate_id(),
                         name: String::from("Full Sweep"),
-                        min_skills: 100,
+                        min_skills: 65,
                         strategy: Strategy {
                             base_cash: 1_079_550,
                             base_xp: 840_000,
@@ -41,7 +41,7 @@ impl PresetStore {
                     StrategyPreset {
                         id: generate_id(),
                         name: String::from("Full Sweep"),
-                        min_skills: 33,
+                        min_skills: 32,
                         strategy: Strategy {
                             base_cash: 1_079_550,
                             base_xp: 840_000,
@@ -53,7 +53,7 @@ impl PresetStore {
                     StrategyPreset {
                         id: generate_id(),
                         name: String::from("Minimum"),
-                        min_skills: 100,
+                        min_skills: 65,
                         strategy: Strategy {
                             base_cash: 539_550,
                             base_xp: 840_000,
@@ -65,7 +65,7 @@ impl PresetStore {
                     StrategyPreset {
                         id: generate_id(),
                         name: String::from("Minimum"),
-                        min_skills: 33,
+                        min_skills: 32,
                         strategy: Strategy {
                             base_cash: 539_550,
                             base_xp: 840_000,
@@ -86,7 +86,7 @@ impl PresetStore {
                     StrategyPreset {
                         id: generate_id(),
                         name: String::from("16+ Bags"),
-                        min_skills: 70,
+                        min_skills: 71,
                         strategy: Strategy {
                             base_cash: 4_051_539,
                             base_xp: 784_000,
@@ -98,7 +98,7 @@ impl PresetStore {
                     StrategyPreset {
                         id: generate_id(),
                         name: String::from("16+ Bags"),
-                        min_skills: 32,
+                        min_skills: 33,
                         strategy: Strategy {
                             base_cash: 4_051_539,
                             base_xp: 784_000,
@@ -119,7 +119,7 @@ impl PresetStore {
                     StrategyPreset {
                         id: generate_id(),
                         name: String::from("20+ Bags"),
-                        min_skills: 100,
+                        min_skills: 67,
                         strategy: Strategy {
                             base_cash: 3_877_135,
                             base_xp: 843_100,
@@ -131,7 +131,7 @@ impl PresetStore {
                     StrategyPreset {
                         id: generate_id(),
                         name: String::from("Minimum"),
-                        min_skills: 33,
+                        min_skills: 32,
                         strategy: Strategy {
                             base_cash: 485_000,
                             base_xp: 843_100,
@@ -151,7 +151,7 @@ impl PresetStore {
                 vec![StrategyPreset {
                     id: generate_id(),
                     name: String::from("Minimum"),
-                    min_skills: 100,
+                    min_skills: 74,
                     strategy: Strategy {
                         base_cash: 475_000,
                         base_xp: 1_288_000,
@@ -167,18 +167,32 @@ impl PresetStore {
                     name: String::from("Diamond Store"),
                     stealth_only: false,
                 },
-                vec![StrategyPreset {
-                    id: generate_id(),
-                    name: String::from("Minimum"),
-                    min_skills: 30,
-                    strategy: Strategy {
-                        base_cash: 365_200,
-                        base_xp: 352_000,
-                        in_game_time: 11.0,
-                        stealth: false,
-                        crew: Crew::new(4).unwrap(),
+                vec![
+                    StrategyPreset {
+                        id: generate_id(),
+                        name: String::from("Minimum"),
+                        min_skills: 24,
+                        strategy: Strategy {
+                            base_cash: 365_200,
+                            base_xp: 352_000,
+                            in_game_time: 11.0,
+                            stealth: false,
+                            crew: Crew::new(4).unwrap(),
+                        },
                     },
-                }],
+                    StrategyPreset {
+                        id: generate_id(),
+                        name: String::from("Full Sweep"),
+                        min_skills: 26,
+                        strategy: Strategy {
+                            base_cash: 1_225_525,
+                            base_xp: 352_000,
+                            in_game_time: 35.0,
+                            stealth: true,
+                            crew: Crew::new(4).unwrap(),
+                        },
+                    },
+                ],
             ),
             (
                 HeistPreset {
@@ -189,7 +203,7 @@ impl PresetStore {
                 vec![StrategyPreset {
                     id: generate_id(),
                     name: String::from("18 bags"),
-                    min_skills: 50,
+                    min_skills: 71,
                     strategy: Strategy {
                         base_cash: 1_989_000,
                         base_xp: 658_000,
