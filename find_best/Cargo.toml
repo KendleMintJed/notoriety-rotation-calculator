@@ -5,3 +5,4 @@ edition = "2024"
 
 [dependencies]
 calculator = {path = "../calculator"}
+good_lp = "1.15.3"

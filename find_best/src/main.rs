@@ -4,6 +4,8 @@ use calculator::{
     presets::{HeistPreset, PresetStore, StrategyPreset},
 };
 
+use good_lp::{Solution, SolverModel, constraint, default_solver, variable, variables};
+
 fn rotation_combinations(
     mut rotation: Rotation,
     choises: &[(HeistPreset, StrategyPreset)],
@@ -134,7 +136,7 @@ fn display_rotation(rotation: &Rotation) -> String {
     )
 }
 
-fn main() {
+fn print_best_rotations() {
     let store = PresetStore::generate_default_presets();
     let data = store.get_data();
 
@@ -142,19 +144,19 @@ fn main() {
         // Nigthclub
         (data[0].0.clone(), data[0].1[0].clone()), // fs full skills
         (data[0].0.clone(), data[0].1[1].clone()), // fs lvl1 skills
-        (data[0].0.clone(), data[0].1[2].clone()), // fs full skills
-        (data[0].0.clone(), data[0].1[3].clone()), // fs lvl1 skills
+        (data[0].0.clone(), data[0].1[2].clone()), // min full skills
+        (data[0].0.clone(), data[0].1[3].clone()), // min lvl1 skills
         // Shadow Raid
-        (data[1].0.clone(), data[1].1[0].clone()), // fs full skills
-        (data[1].0.clone(), data[1].1[1].clone()), // fs lvl1 skills
+        (data[1].0.clone(), data[1].1[0].clone()), // full skills
+        (data[1].0.clone(), data[1].1[1].clone()), // lvl1 skills
         // Depot
-        (data[2].0.clone(), data[2].1[0].clone()), // fs full skills
-        (data[2].0.clone(), data[2].1[1].clone()), // min lvl1 skills
+        (data[2].0.clone(), data[2].1[0].clone()), // fs
+        (data[2].0.clone(), data[2].1[1].clone()), // min
         // Rush Hour
         (data[3].0.clone(), data[3].1[0].clone()),
         // Diamond Store
-        (data[4].0.clone(), data[4].1[0].clone()),
-        (data[4].0.clone(), data[4].1[1].clone()),
+        (data[4].0.clone(), data[4].1[0].clone()), // min
+        (data[4].0.clone(), data[4].1[1].clone()), // fs
         // Art Gallery
         (data[5].0.clone(), data[5].1[0].clone()),
     ];
@@ -166,4 +168,86 @@ fn main() {
     //multipliers.cash_boost = true;
 
     find_best_rotation(heists, &multipliers, &RealTimeDurations::default());
+}
+
+mod gp_and_boost;
+use gp_and_boost::gp_and_boost;
+mod gp_or_boost;
+use gp_or_boost::gp_or_boost;
+mod no_gp_no_boost;
+use no_gp_no_boost::no_gp_no_boost;
+
+struct Item {
+    pub cash: u32,
+    pub time: f32,
+    pub name: String,
+}
+
+fn main() {
+    let store = PresetStore::generate_default_presets();
+    let data = store.get_data();
+    let (multipliers, rotations_i) = no_gp_no_boost();
+    let durations = RealTimeDurations::default();
+
+    let mut rotations = vec![];
+    for rotation_i in rotations_i {
+        let mut rotation = vec![];
+        for (heist_i, strategy_i, count) in rotation_i {
+            let heist = data[heist_i].0.clone();
+            let strategy = data[heist_i].1[strategy_i].clone();
+            for _ in 0..count {
+                rotation.push((heist.clone(), strategy.clone()));
+            }
+        }
+        rotations.push(Rotation(rotation));
+    }
+
+    let items = rotations
+        .iter()
+        .map(|rot| {
+            let data = rot.calculate(&multipliers, &durations).last().unwrap();
+            Item {
+                cash: data.cum_rewards.cash,
+                time: data.cum_real_time,
+                name: display_rotation(rot),
+            }
+        })
+        .collect::<Vec<_>>();
+
+    let mut vars = variables!();
+
+    let x = items
+        .iter()
+        .map(|_| vars.add(variable().integer().min(0)))
+        .collect::<Vec<_>>();
+
+    let total_time: good_lp::Expression = items
+        .iter()
+        .zip(&x)
+        .map(|(item, &amount)| item.time as f64 * amount)
+        .sum();
+
+    let total_cost: good_lp::Expression = items
+        .iter()
+        .zip(&x)
+        .map(|(item, &amount)| item.cash as f64 * amount)
+        .sum();
+
+    let solution = vars
+        .minimise(total_time.clone())
+        .using(default_solver)
+        .with(constraint!(
+            x.iter().copied().sum::<good_lp::Expression>() == 225
+        ))
+        .with(constraint!(total_cost >= 62_500_000.0 * 225.0))
+        .solve()
+        .unwrap();
+
+    for (j, amount) in x.iter().enumerate() {
+        println!("{}x {}", solution.value(*amount), items[j].name);
+    }
+    println!(
+        "minimum total time: {}",
+        display_time(solution.eval(total_time) as f32)
+    );
 }
